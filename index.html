@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA AI</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    header {
+      padding: 20px;
+      text-align: center;
+      background: #17243a;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    #messages {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .message {
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 12px;
+      background: #26364f;
+      white-space: pre-wrap;
+    }
+    .user {
+      background: #2457a7;
+    }
+    footer {
+      display: flex;
+      padding: 12px;
+      gap: 8px;
+      background: #17243a;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      min-width: 0;
+    }
+    button {
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #3978e8;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <header>✦ NOVA AI</header>
+  <main id="messages">
+    <div class="message">Bonjour ! Je suis NOVA AI. Comment puis-je t'aider ?</div>
+  </main>
+  <footer>
+    <input id="message" placeholder="Écris ton message...">
+    <button onclick="sendMessage()">Envoyer</button>
+  </footer>
+  <script>
+    async function sendMessage() {
+      const input = document.getElementById("message");
+      const messages = document.getElementById("messages");
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      const userMessage = document.createElement("div");
+      userMessage.className = "message user";
+      userMessage.textContent = text;
+      messages.appendChild(userMessage);
+      input.value = "";
+
+      try {
+        const response = await fetch("/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({message: text})
+        });
+
+        const data = await response.json();
+
+        const reply = document.createElement("div");
+        reply.className = "message";
+        reply.textContent = data.message || JSON.stringify(data);
+        messages.appendChild(reply);
+      } catch (error) {
+        const reply = document.createElement("div");
+        reply.className = "message";
+        reply.textContent = "Le serveur NOVA AI n'est pas encore connecté.";
+        messages.appendChild(reply);
+      }
+
+      messages.scrollTop = messages.scrollHeight;
+    }
+  </script>
+</body>
+</html>
